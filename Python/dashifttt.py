@@ -1,3 +1,4 @@
+import os
 import socket
 import struct
 import binascii
@@ -6,6 +7,10 @@ import requests
 # Store the mac address of the Amazon Dash
 # I got the mac address by connecting to the Amazon Dash's wifi network (it actually has its own network) and then visiting the ip address for the dash (192.168.0.1)
 MAC = '6837e9a39acb'
+
+# Your IFTTT Maker Webhooks key, read from the environment so it is never committed
+# Run with: sudo IFTTT_KEY=your-key python dashifttt.py
+IFTTT_KEY = os.environ['IFTTT_KEY']
 
 # Since we are working with raw sockets as we need to sniff EVERYTHING on the network, we must run the python code with sudo
 rawSocket = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(0x0003))
@@ -26,8 +31,8 @@ while True:
     if source_mac == MAC:
         print "Dash button pressed! From IP = " + dest_ip
     # post http request and retrieve info from ifttt
-	r = requests.get('https://maker.ifttt.com/trigger/dash_button_pressed/with/key/c0AD9nsw-5A063TW25wtif')
+	r = requests.get('https://maker.ifttt.com/trigger/dash_button_pressed/with/key/' + IFTTT_KEY)
 	# post it and basically activate and call my phone
-	r = requests.post('https://maker.ifttt.com/trigger/dash_button_pressed/with/key/c0AD9nsw-5A063TW25wtif', data = { "value1" : "hi", "value2" : "does", "value3" : "work" } )
+	r = requests.post('https://maker.ifttt.com/trigger/dash_button_pressed/with/key/' + IFTTT_KEY, data = { "value1" : "hi", "value2" : "does", "value3" : "work" } )
     else:
         print "Random ARP packet from mac = " + source_mac
